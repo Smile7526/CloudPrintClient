@@ -1,0 +1,189 @@
+<UserControl x:Class="CloudPrintClient.UI.Pages.PrinterManagePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="PrinterManagePage_Loaded" Unloaded="PrinterManagePage_Unloaded">
+    <UserControl.Resources>
+        <DataTemplate x:Key="PrinterStatusCell">
+            <Border x:Name="Badge" CornerRadius="10" Padding="7,2" HorizontalAlignment="Left"
+                    VerticalAlignment="Center" Background="#EDF1F6">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="6" Height="6" Fill="{Binding Foreground, ElementName=Label}" Margin="0,0,5,0" />
+                    <TextBlock x:Name="Label" Text="检测中" FontSize="12" Foreground="#516074" />
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding StatusKind}" Value="online">
+                    <Setter TargetName="Badge" Property="Background" Value="#E8F8EF" />
+                    <Setter TargetName="Label" Property="Foreground" Value="#14734A" />
+                    <Setter TargetName="Label" Property="Text" Value="在线" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="busy">
+                    <Setter TargetName="Badge" Property="Background" Value="#FFF4DD" />
+                    <Setter TargetName="Label" Property="Foreground" Value="#9A570D" />
+                    <Setter TargetName="Label" Property="Text" Value="忙" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="fault">
+                    <Setter TargetName="Badge" Property="Background" Value="#FDECEC" />
+                    <Setter TargetName="Label" Property="Foreground" Value="#BD3026" />
+                    <Setter TargetName="Label" Property="Text" Value="故障" />
+                    <Setter TargetName="Badge" Property="ToolTip" Value="请检查纸张、机盖和 Windows 打印队列错误" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="offline">
+                    <Setter TargetName="Badge" Property="Background" Value="#FDECEC" />
+                    <Setter TargetName="Label" Property="Foreground" Value="#BD3026" />
+                    <Setter TargetName="Label" Property="Text" Value="离线" />
+                    <Setter TargetName="Badge" Property="ToolTip" Value="Windows 打印队列报告离线" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="unknown">
+                    <Setter TargetName="Label" Property="Text" Value="未知" />
+                    <Setter TargetName="Badge" Property="ToolTip" Value="暂时无法读取 Windows 打印队列。池内打印机会自动重试，默认设置不变。" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid Margin="16,12" UseLayoutRounding="True">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="9*" MinHeight="128" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="16*" MinHeight="128" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource PageTools}" Padding="12,8,12,2">
+            <StackPanel>
+                <DockPanel>
+                    <Button x:Name="BtnResetLayout" DockPanel.Dock="Right" Content="重置布局" Style="{StaticResource ToolButton}"
+                            Margin="8,0,0,6" ToolTip="恢复本页默认列宽、列顺序和上下列表比例" />
+                    <TextBlock Text="路由策略" Width="76" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,6" />
+                    <WrapPanel VerticalAlignment="Center">
+                        <CheckBox x:Name="ChkAutoRoute" Content="按任务自动匹配打印机" VerticalAlignment="Center" Margin="0,0,18,6"
+                                  Checked="ChkRouting_Changed" Unchecked="ChkRouting_Changed" />
+                        <CheckBox x:Name="ChkFailover" Content="不可用时切换备用机" VerticalAlignment="Center" Margin="0,0,18,6"
+                                  Checked="ChkRouting_Changed" Unchecked="ChkRouting_Changed" />
+                        <CheckBox x:Name="ChkBusy" Content="忙时也切换" VerticalAlignment="Center" Margin="0,0,0,6"
+                                  ToolTip="上一份文档尚在打印时打印机即为「忙」。开启后连续任务会在多台打印机之间轮流出纸；需要同一类文档固定从同一台出纸时请关闭。"
+                                  Checked="ChkRouting_Changed" Unchecked="ChkRouting_Changed" />
+                    </WrapPanel>
+                </DockPanel>
+                <DockPanel>
+                    <TextBlock Text="自动自愈" Width="76" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,6" />
+                    <WrapPanel VerticalAlignment="Center">
+                        <CheckBox x:Name="ChkQueueClean" Content="清理无效作业" VerticalAlignment="Center" Margin="0,0,18,6"
+                                  ToolTip="默认关闭，仅处理本次运行提交的作业。每 60 秒检查打印机池内各队列：出错作业直接清理；队首作业显示正在打印但打印机空闲、且连续多分钟没有进展时视为卡住并清理。等待缺纸 / 卡纸 / 暂停的作业不会被清理。"
+                                  Checked="ChkSelfHeal_Changed" Unchecked="ChkSelfHeal_Changed" />
+                        <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsChecked, ElementName=ChkQueueClean}">
+                            <TextBlock Text="卡住判定" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,6" />
+                            <ComboBox x:Name="CmbStuckMinutes" Width="132" VerticalAlignment="Center" Margin="0,0,18,6" SelectionChanged="CmbStuckMinutes_Changed" />
+                        </StackPanel>
+                        <CheckBox x:Name="ChkSpoolerRestart" Content="打印服务停止后重启" VerticalAlignment="Center" Margin="0,0,18,6"
+                                  ToolTip="检测到 Windows 打印服务（Print Spooler）停止时自动尝试启动。启动系统服务需要管理员权限，权限不足时只记录原因。30 分钟内最多尝试 3 次。"
+                                  Checked="ChkSelfHeal_Changed" Unchecked="ChkSelfHeal_Changed" />
+                        <CheckBox x:Name="ChkNetworkDiagnose" Content="网络异常诊断" VerticalAlignment="Center" Margin="0,0,18,6"
+                                  ToolTip="云服务连接出现网络异常时，自动检测本机网卡、网关、DNS、端口、HTTP 接口与代理，并把逐项结果写入日志。"
+                                  Checked="ChkSelfHeal_Changed" Unchecked="ChkSelfHeal_Changed" />
+                    </WrapPanel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <DockPanel Grid.Row="1">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,7">
+                <TextBlock Style="{StaticResource ListTitle}" Text="{Binding Items.Count, ElementName=GridPool, StringFormat='打印机池（{0} 台）'}"
+                           ToolTip="每 10 秒自动检测状态，离线不会移出打印机池；双击打印机编辑路由属性" />
+                <WrapPanel HorizontalAlignment="Right" IsEnabled="{Binding HasItems, ElementName=GridPool}">
+                    <Button x:Name="BtnEditRoute" Content="编辑路由属性" Style="{StaticResource ToolPrimary}" Click="BtnEditRoute_Click"
+                            IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="先在下方打印机池中选中一台打印机（也可以直接双击该行）" />
+                    <Button x:Name="BtnSetDefault" Content="设为默认" Style="{StaticResource ToolButton}" Click="BtnSetDefault_Click"
+                            IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="先在下方打印机池中选中一台非默认打印机" />
+                    <Button x:Name="BtnTestPrint" Content="打印测试页" Style="{StaticResource ToolButton}" Click="BtnTestPrint_Click"
+                            ToolTip="打印到选中的打印机；未选中时打印到默认打印机" />
+                    <Button x:Name="BtnCleanQueueNow" Content="检查并清理" Style="{StaticResource ToolButton}" Click="BtnCleanQueueNow_Click"
+                            ToolTipService.ShowOnDisabled="True" ToolTip="仅清理本次运行向选中打印机提交的异常作业；未选择时检查整个打印机池" />
+                    <Button x:Name="BtnSetSystemDefault" Content="设为系统默认" Style="{StaticResource ToolButton}" Click="BtnSetSystemDefault_Click"
+                            ToolTip="把选中的打印机（未选中时为默认打印机）设为 Windows 系统默认打印机" />
+                    <Button x:Name="BtnRemove" Content="移出池" Style="{StaticResource ToolDanger}" Click="BtnRemove_Click"
+                            IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="先在下方打印机池中选中一台打印机" />
+                </WrapPanel>
+            </DockPanel>
+            <Grid>
+                <DataGrid x:Name="GridPool" AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" SelectionUnit="FullRow" RowHeight="34"
+                          SelectionChanged="GridPool_SelectionChanged" MouseDoubleClick="GridPool_MouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="名称" Width="2*" MinWidth="125">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding PrinterName}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" ToolTip="{Binding PrinterName}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="角色" Binding="{Binding RoleText}" Width="82" MinWidth="60" />
+
+                        <DataGridTemplateColumn Header="状态" Width="94" MinWidth="78" CellTemplate="{StaticResource PrinterStatusCell}" />
+
+                        <DataGridTemplateColumn Header="路由属性" Width="3*" MinWidth="125">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding RouteText}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" ToolTip="{Binding RouteText}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="EmptyPool" Style="{StaticResource EmptyHint}" Visibility="Collapsed"
+                           Text="从下方双击一台打印机加入打印机池，首台将设为默认。" />
+            </Grid>
+        </DockPanel>
+
+        <GridSplitter x:Name="ListDivider" Grid.Row="2" Style="{StaticResource ListSplitter}" />
+
+        <DockPanel Grid.Row="3">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,7">
+                <TextBlock Text="本机打印机" Style="{StaticResource ListTitle}" ToolTip="双击未加入的打印机即可加入打印机池" />
+                <Button x:Name="BtnAddToPool" DockPanel.Dock="Right" Content="加入打印机池" Style="{StaticResource ToolPrimary}" Click="BtnAddToPool_Click"
+                        IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="选择下方未加入打印机池的打印机，也可以直接双击该行" />
+                <Button x:Name="BtnScan" DockPanel.Dock="Right" Content="扫描打印机" Style="{StaticResource ToolButton}" Click="BtnScan_Click" />
+                <TextBlock x:Name="LblScanStatus" Text="正在扫描打印机…" VerticalAlignment="Center" Margin="12,0,0,0"
+                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </DockPanel>
+            <Grid>
+                <DataGrid x:Name="GridPrinters" AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" SelectionUnit="FullRow"
+                          RowHeight="34"
+                          SelectionChanged="GridPrinters_SelectionChanged" MouseDoubleClick="GridPrinters_MouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="名称" Width="4*" MinWidth="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding PrinterName}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" ToolTip="{Binding PrinterName}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="路径" Width="5*" MinWidth="115">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DevicePath}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" ToolTip="{Binding DevicePath}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="IP 地址" Binding="{Binding PrinterIp}" Width="142" MinWidth="80" />
+
+                        <DataGridTextColumn Header="打印机池" Binding="{Binding InPoolText}" Width="94" MinWidth="80" />
+
+                        <DataGridTemplateColumn Header="状态" Width="94" MinWidth="78" CellTemplate="{StaticResource PrinterStatusCell}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="EmptyPrinters" Style="{StaticResource EmptyHint}" Visibility="Collapsed"
+                           Text="正在扫描本机打印机…" />
+            </Grid>
+        </DockPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,284 @@
+<UserControl x:Class="CloudPrintClient.UI.Pages.PrintParamPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             PreviewKeyDown="Page_KeyDown" Loaded="PrintParamPage_Loaded" UseLayoutRounding="True">
+    <UserControl.Resources>
+        <Style x:Key="PolicyLabel" TargetType="TextBlock" BasedOn="{StaticResource RowLabel}">
+            <Setter Property="Width" Value="106" />
+        </Style>
+        <Style x:Key="Unit" TargetType="TextBlock" BasedOn="{StaticResource SettingLabel}">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Background="#F5F7FB" KeyboardNavigation.TabNavigation="Local">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource SettingsFooter}" KeyboardNavigation.TabIndex="1">
+            <DockPanel MaxWidth="1240">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="BtnReset" Content="读取打印机默认值" Style="{StaticResource OutlineButton}"
+                            ToolTip="读取默认打印机的纸张、方向、份数、色彩和双面设置，保存后生效" Click="BtnReset_Click" />
+                    <Button x:Name="BtnRevert" Content="撤销更改" Style="{StaticResource OutlineButton}" Margin="8,0,0,0"
+                            Click="BtnRevert_Click" IsEnabled="False" />
+                    <Button x:Name="BtnSave" Content="保存参数" ToolTip="保存打印参数（Ctrl+S）" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Click="BtnSave_Click" />
+                </StackPanel>
+                <Grid Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="LblCap" FontSize="12" Foreground="#53657C" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Visibility, ElementName=LblNotice}" Value="Visible">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock x:Name="LblNotice" FontSize="12" TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
+                </Grid>
+            </DockPanel>
+        </Border>
+        <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      KeyboardNavigation.TabIndex="0" Focusable="False">
+            <Grid Margin="16,14" MaxWidth="1240">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,2">
+                                <Path Style="{StaticResource SettingsIcon}" Data="M6,8 V2 H18 V8 M6,17 H2 V8 H22 V17 H18 M6,14 H18 V22 H6 Z M18,11 H19" />
+                                <TextBlock Text="纸张与输出" Style="{StaticResource SettingsTitle}" />
+                                <TextBlock x:Name="DirtyLabel" Text="尚未保存" FontSize="12" Foreground="#995600"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="纸张大小" Style="{StaticResource RowLabel}" />
+                                <ComboBox x:Name="CmbPaper" Height="30" AutomationProperties.Name="纸张大小" SelectionChanged="MarkEdited" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="打印方向" Style="{StaticResource RowLabel}" />
+                                <ComboBox x:Name="CmbOrientation" Height="30" AutomationProperties.Name="打印方向" SelectedIndex="0" SelectionChanged="MarkEdited">
+                                    <ComboBoxItem Content="纵向" />
+                                    <ComboBoxItem Content="横向" />
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="打印份数" Style="{StaticResource RowLabel}" />
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Unit}" Text="份" />
+                                <hc:NumericUpDown x:Name="NumCopies" Height="30" Minimum="1" Maximum="99" Value="1" ToolTip="1–99 份"
+                                                  AutomationProperties.Name="打印份数" ValueChanged="MarkEdited" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="色彩模式" Style="{StaticResource RowLabel}" />
+                                <ComboBox x:Name="CmbColor" Height="30" AutomationProperties.Name="色彩模式" SelectedIndex="0" SelectionChanged="MarkEdited">
+                                    <ComboBoxItem Content="黑白" />
+                                    <ComboBoxItem Content="彩色" />
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="双面打印" Style="{StaticResource RowLabel}" />
+                                <ComboBox x:Name="CmbDuplex" Height="30" AutomationProperties.Name="双面打印" SelectedIndex="0" SelectionChanged="MarkEdited">
+                                    <ComboBoxItem Content="单面打印" />
+                                    <ComboBoxItem Content="双面 · 长边翻转" />
+                                    <ComboBoxItem Content="双面 · 短边翻转" />
+                                </ComboBox>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}" Margin="0,12,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                <Path Style="{StaticResource SettingsIcon}" Data="M2,2 H22 V22 H2 Z M2,9 H22 M10,9 V22" />
+                                <TextBlock Text="页面排版" Style="{StaticResource SettingsTitle}" />
+                            </StackPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="页码范围" Style="{StaticResource RowLabel}" />
+                                <TextBox x:Name="TxtPageRange" Height="30" AutomationProperties.Name="页码范围" TextChanged="MarkEdited"
+                                         hc:InfoElement.Placeholder="全部页" />
+                            </DockPanel>
+                            <TextBlock x:Name="RangeHint" Style="{StaticResource SettingHint}" Margin="90,4,0,0" Text="留空打印全部页，例：1-3,5,8" />
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="每张页数" Style="{StaticResource RowLabel}" />
+                                <ComboBox x:Name="CmbNUp" Height="30" AutomationProperties.Name="每张页数" SelectedIndex="0" SelectionChanged="MarkEdited">
+                                    <ComboBoxItem Content="1 页（不合并）" />
+                                    <ComboBoxItem Content="2 页合一" />
+                                    <ComboBoxItem Content="4 页合一" />
+                                    <ComboBoxItem Content="9 页合一" />
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="缩放模式" Style="{StaticResource RowLabel}" />
+                                <ComboBox x:Name="CmbScale" Height="30" AutomationProperties.Name="缩放模式" SelectedIndex="0" SelectionChanged="MarkEdited">
+                                    <ComboBoxItem Content="适应纸张" />
+                                    <ComboBoxItem Content="实际大小" />
+                                    <ComboBoxItem Content="自定义比例" />
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel x:Name="ScaleRow">
+                                <DockPanel.Style>
+                                    <Style TargetType="DockPanel" BasedOn="{StaticResource SettingRow}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedIndex, ElementName=CmbScale}" Value="2">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DockPanel.Style>
+                                <TextBlock Text="缩放比例" Style="{StaticResource RowLabel}" />
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Unit}" Text="%" />
+                                <hc:NumericUpDown x:Name="NumScale" Height="30" Minimum="10" Maximum="200" Value="100"
+                                                  AutomationProperties.Name="缩放百分比" ToolTip="10%–200%" ValueChanged="MarkEdited" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                <Path Style="{StaticResource SettingsIcon}" Data="M12,1 L21,5 V11 Q21,18 12,23 Q3,18 3,11 V5 Z M8,11 L11,14 L16,9" />
+                                <TextBlock Text="云端任务与完成确认" Style="{StaticResource SettingsTitle}" />
+                            </StackPanel>
+                            <CheckBox x:Name="ChkOverride" Content="允许云端任务覆盖本地打印参数" Click="MarkEdited" />
+                            <CheckBox x:Name="ChkCompletion" Content="跟踪打印结果并上报云端" Margin="0,12,0,0" Click="MarkEdited"
+                                      ToolTip="打印任务提交后查询作业状态，再向云端上报最终结果" />
+                            <DockPanel x:Name="CompletionRow" Style="{StaticResource SettingRow}"
+                                       Visibility="{Binding IsChecked, ElementName=ChkCompletion, Converter={StaticResource WhenTrue}}">
+                                <TextBlock Text="完成确认超时" Style="{StaticResource PolicyLabel}" />
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Unit}" Text="分钟" />
+                                <hc:NumericUpDown x:Name="NumCompletionTimeout" Height="30" Minimum="1" Maximum="120" Value="5"
+                                                  AutomationProperties.Name="完成确认超时（分钟）" ToolTip="1–120 分钟" ValueChanged="MarkEdited" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}" Margin="0,12,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                <Path Style="{StaticResource SettingsIcon}" Data="M21,8 A9.5,9.5 0 0 0 4,6 L2,9 M2,3 V9 H8 M3,16 A9.5,9.5 0 0 0 20,18 L22,15 M16,15 H22 V21" />
+                                <TextBlock Text="重试与异常处理" Style="{StaticResource SettingsTitle}" />
+                            </StackPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="失败自动重试" Style="{StaticResource PolicyLabel}" />
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Unit}" Text="次" />
+                                <hc:NumericUpDown x:Name="NumRetry" Height="30" Minimum="0" Maximum="5" Value="2"
+                                                  AutomationProperties.Name="失败自动重试次数" ValueChanged="MarkEdited" ToolTip="仅重试临时故障，设为 0 关闭，最多 5 次" />
+                            </DockPanel>
+                            <DockPanel x:Name="BackoffRow">
+                                <DockPanel.Style>
+                                    <Style TargetType="DockPanel" BasedOn="{StaticResource SettingRow}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Value, ElementName=NumRetry}" Value="0">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DockPanel.Style>
+                                <TextBlock Text="初始重试间隔" Style="{StaticResource PolicyLabel}" />
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Unit}" Text="秒" />
+                                <hc:NumericUpDown x:Name="NumRetryBackoff" Height="30" Minimum="1" Maximum="300" Value="5"
+                                                  AutomationProperties.Name="初始重试间隔（秒）" ValueChanged="MarkEdited" ToolTip="重试退避基数，范围 1–300 秒" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="打印卡死超时" Style="{StaticResource PolicyLabel}" />
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Unit}" Text="分钟" />
+                                <hc:NumericUpDown x:Name="NumHardTimeout" Height="30" Minimum="5" Maximum="240" Value="30"
+                                                  AutomationProperties.Name="打印卡死超时（分钟）" ValueChanged="MarkEdited" ToolTip="5–240 分钟。超时后停止出队，需人工核查" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <TextBlock Text="断电中断任务" Style="{StaticResource PolicyLabel}" />
+                                <ComboBox x:Name="CmbInterruptedPolicy" Height="30" SelectedIndex="0" AutomationProperties.Name="断电中断任务" SelectionChanged="MarkEdited">
+                                    <ComboBoxItem Content="跳过并上报云端" />
+                                    <ComboBoxItem Content="重新排队打印" />
+                                </ComboBox>
+                            </DockPanel>
+                            <TextBlock Margin="0,8,0,0" x:Name="PolicyHint">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource SettingHint}">
+                                        <Setter Property="Text" Value="重启后不重复打印中断的任务，由云端决定是否重发。" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedIndex, ElementName=CmbInterruptedPolicy}" Value="1">
+                                                <Setter Property="Text" Value="重新排队可能导致重复出纸，请确认业务允许重复打印。" />
+                                                <Setter Property="Foreground" Value="#AD5208" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}" Margin="0,12,0,0" Padding="16,12">
+                        <StackPanel>
+                            <DockPanel>
+                                <Path Style="{StaticResource SettingsIcon}" Data="M4,1 H14 L20,7 V23 H4 Z M14,1 V7 H20 M8,13 H16 M12,9 V17" />
+                                <TextBlock Text="自定义纸张" Style="{StaticResource SettingsTitle}" />
+                                <Button x:Name="BtnPapers" Content="编辑尺寸" Style="{StaticResource ToolButton}"
+                                        Click="BtnPapers_Click" HorizontalAlignment="Right" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Border x:Name="PaperEditor" Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource SettingsCard}"
+                        Visibility="Collapsed" Margin="0,12,0,0">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <Button x:Name="BtnAddPaper" DockPanel.Dock="Right" Content="添加纸张" Style="{StaticResource ToolButton}"
+                                    Click="BtnAddPaper_Click" />
+                            <TextBlock Style="{StaticResource SettingHint}" Margin="0" VerticalAlignment="Center"
+                                       Text="标识须与云端一致，宽度和高度以毫米为单位。保存后可在“纸张大小”中选择。" />
+                        </DockPanel>
+                        <Grid Margin="0,0,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*" />
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="3*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="纸张标识" />
+                            <TextBlock Grid.Column="1" Style="{StaticResource SettingLabel}" Text="宽度 (mm)" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource SettingLabel}" Text="高度 (mm)" />
+                            <TextBlock Grid.Column="3" Style="{StaticResource SettingLabel}" Text="显示名称（可选）" />
+                        </Grid>
+                        <ItemsControl x:Name="PaperRows">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3*" />
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="3*" />
+                                            <ColumnDefinition Width="60" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Margin="0,0,10,0" AutomationProperties.Name="纸张标识" TextChanged="PaperFieldChanged"
+                                                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="1" Margin="0,0,10,0" AutomationProperties.Name="宽度（毫米）" TextChanged="PaperFieldChanged"
+                                                 Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="2" Margin="0,0,10,0" AutomationProperties.Name="高度（毫米）" TextChanged="PaperFieldChanged"
+                                                 Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="3" Margin="0,0,10,0" AutomationProperties.Name="显示名称" TextChanged="PaperFieldChanged"
+                                                 Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="4" Content="移除" Margin="0" Style="{StaticResource ToolDanger}" Click="RemovePaper_Click" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="PaperError" Style="{StaticResource SettingHint}" Foreground="#B42318" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

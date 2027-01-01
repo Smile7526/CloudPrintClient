@@ -1,0 +1,32 @@
+<Window x:Class="CloudPrintClient.UI.OutboxWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="上报积压详情" Width="780" Height="460" MinWidth="640" MinHeight="320"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Microsoft YaHei UI" FontSize="13"
+        Closing="Window_Closing">
+    <DockPanel Margin="12">
+
+        <TextBlock x:Name="LblSummary" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8" Opacity="0.85" />
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button x:Name="BtnClear" Content="清理积压" MinWidth="96" Click="BtnClear_Click" />
+            <Button Content="关闭" MinWidth="80" Margin="8,0,0,0" IsCancel="True" Click="BtnClose_Click" />
+            <TextBlock Text="清理后这些事件将不再上报云端（其中可能包含打印结果对账数据），请谨慎操作。"
+                       VerticalAlignment="Center" Margin="16,0,0,0" Opacity="0.55" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!--/**待投递事件列表，每2秒刷新*/-->
+        <ListView x:Name="LvItems" FontSize="12">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="事件类型" Width="150" DisplayMemberBinding="{Binding EventType}" />
+                    <GridViewColumn Header="摘要" Width="270" DisplayMemberBinding="{Binding Detail}" />
+                    <GridViewColumn Header="创建时间(本地)" Width="125" DisplayMemberBinding="{Binding CreatedText}" />
+                    <GridViewColumn Header="已尝试" Width="58" DisplayMemberBinding="{Binding Attempts}" />
+                    <GridViewColumn Header="下次投递" Width="80" DisplayMemberBinding="{Binding NextAttemptText}" />
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</Window>

@@ -1,0 +1,68 @@
+<Window x:Class="CloudPrintClient.UI.PrinterRouteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="路由属性" Width="540" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Microsoft YaHei UI" FontSize="13">
+    <StackPanel Margin="20,18,20,18">
+
+        <TextBlock x:Name="LblPrinter" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <Border Height="1" Background="{StaticResource DividerBrush}" Margin="0,8,0,12" />
+
+        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"
+                   Text="路由属性用于判断「哪些任务交给这台打印机」。留空表示不限。任务未指定 targetDevicePath 时，客户端按纸张、色彩、双面、任务类型选择最匹配的打印机；这台打印机不可用时自动切换到其他可用的打印机。" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="纸张尺寸" VerticalAlignment="Center" Margin="0,0,0,12" />
+            <StackPanel Grid.Column="1" Margin="0,0,0,12">
+                <TextBox x:Name="TxtPaper" Padding="6,5" BorderBrush="#C9CFDA" />
+                <TextBlock Text="多个用逗号分隔，例如：A4, 241x93mm" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="1" Text="色彩能力" VerticalAlignment="Center" Margin="0,0,0,12" />
+            <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CboColor" Padding="6,4" Margin="0,0,0,12">
+                <ComboBoxItem Content="不限" />
+                <ComboBoxItem Content="彩色打印机" />
+                <ComboBoxItem Content="黑白打印机" />
+            </ComboBox>
+
+            <TextBlock Grid.Row="2" Text="双面能力" VerticalAlignment="Center" Margin="0,0,0,12" />
+            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CboDuplex" Padding="6,4" Margin="0,0,0,12">
+                <ComboBoxItem Content="不限" />
+                <ComboBoxItem Content="支持双面" />
+                <ComboBoxItem Content="仅单面" />
+            </ComboBox>
+
+            <TextBlock Grid.Row="3" Text="任务类型" VerticalAlignment="Center" Margin="0,0,0,12" />
+            <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,12">
+                <TextBox x:Name="TxtTaskTypes" Padding="6,5" BorderBrush="#C9CFDA" />
+                <TextBlock Text="对应任务报文的 taskType，多个用逗号分隔，例如：receipt, document" FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="4" Text="优先级" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+                <TextBox x:Name="TxtPriority" Width="80" Padding="6,5" BorderBrush="#C9CFDA" />
+                <TextBlock Text="0-99，条件相同时数值大的优先" VerticalAlignment="Center" FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}" Margin="10,0,0,0" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="保存" Style="{StaticResource PrimaryButton}" Width="100" Click="BtnSave_Click" />
+            <Button Content="取消" Style="{StaticResource OutlineButton}" Width="90" Margin="8,0,0,0" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

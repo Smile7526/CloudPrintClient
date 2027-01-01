@@ -1,0 +1,176 @@
+<UserControl x:Class="CloudPrintClient.UI.Pages.AboutPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="AboutPage_Loaded" UseLayoutRounding="True"
+             Background="#F5F7FB" Foreground="{StaticResource TextPrimaryBrush}">
+    <UserControl.Resources>
+        <Style x:Key="ScopeTitle" TargetType="TextBlock" BasedOn="{StaticResource ListTitle}">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="0,10,0,0" />
+        </Style>
+        <Style x:Key="ScopeHint" TargetType="TextBlock" BasedOn="{StaticResource SettingHint}">
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="LineHeight" Value="19" />
+        </Style>
+        <Style x:Key="ScopeIcon" TargetType="Path" BasedOn="{StaticResource SettingsIcon}">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <DataTemplate x:Key="ResultRow">
+            <Border Padding="8,10" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64" />
+                        <ColumnDefinition Width="208" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="Badge" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#EDF1F6"
+                            Padding="10,3" CornerRadius="5">
+                        <TextBlock x:Name="Status" FontSize="12" Foreground="#51647B" Text="跳过" />
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" FontWeight="SemiBold"
+                               Margin="0,2,12,0" Foreground="#243852" />
+                    <TextBox Grid.Column="2" Text="{Binding Detail, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                             Style="{x:Null}" BorderThickness="0" Padding="0,2" Background="Transparent"
+                             Foreground="#465B74" IsTabStop="False" AutomationProperties.Name="{Binding Name}" />
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="fail">
+                    <Setter TargetName="Status" Property="Text" Value="异常" />
+                    <Setter TargetName="Status" Property="Foreground" Value="#B42318" />
+                    <Setter TargetName="Badge" Property="Background" Value="#FEECEB" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="warn">
+                    <Setter TargetName="Status" Property="Text" Value="提醒" />
+                    <Setter TargetName="Status" Property="Foreground" Value="#914B00" />
+                    <Setter TargetName="Badge" Property="Background" Value="#FFF3D8" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="pass">
+                    <Setter TargetName="Status" Property="Text" Value="正常" />
+                    <Setter TargetName="Status" Property="Foreground" Value="#13754C" />
+                    <Setter TargetName="Badge" Property="Background" Value="#E4F7EE" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="16,14" MaxWidth="1240">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" MinWidth="412" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource SettingsCard}">
+                <StackPanel>
+                    <DockPanel LastChildFill="False">
+                        <Image x:Name="AppIconImage" Width="30" Height="30" Source="/CloudPrintClient;component/Resources/app.ico"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Style="{StaticResource SettingsTitle}" Text="云打印客户端" FontSize="17" />
+                        <Border Margin="10,0,0,0" Background="{StaticResource PrimaryLightBrush}"
+                                VerticalAlignment="Center" Padding="9,2" CornerRadius="5">
+                            <TextBlock x:Name="LblVersion" Foreground="{StaticResource PrimaryHoverBrush}" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock DockPanel.Dock="Right" x:Name="IdNotice" VerticalAlignment="Center"
+                                   FontSize="12" Visibility="Collapsed" />
+                    </DockPanel>
+                    <DockPanel Margin="0,9,0,0">
+                        <TextBlock Text="客户端 ID" Style="{StaticResource RowLabel}" Width="63" />
+                        <Button DockPanel.Dock="Right" x:Name="BtnCopyId" Content="复制" Click="CopyId_Click"
+                                AutomationProperties.Name="复制客户端 ID" ToolTip="复制完整客户端 ID"
+                                Style="{StaticResource ToolButton}" Padding="8,3" MinHeight="25" FontSize="12" />
+                        <TextBlock x:Name="LblClientId" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" FontFamily="Segoe UI" />
+                    </DockPanel>
+                    <DockPanel Margin="0,6,0,0">
+                        <TextBlock Text="文件时间" Style="{StaticResource RowLabel}" Width="63"
+                                   ToolTip="本机客户端程序文件的最后修改时间" />
+                        <TextBlock x:Name="LblBuild" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="BtnCheck" Content="检查更新" Click="BtnCheck_Click"
+                                Style="{StaticResource ToolButton}" Foreground="{StaticResource PrimaryHoverBrush}" />
+                        <Path Style="{StaticResource SettingsIcon}" Data="M4,9 A8,8 0 0 1 19,6 L20,8 M20,3 V8 H15 M20,15 A8,8 0 0 1 5,18 L4,16 M4,21 V16 H9" />
+                        <TextBlock Style="{StaticResource SettingsTitle}" Text="软件更新" />
+                    </DockPanel>
+                    <ScrollViewer x:Name="UpdateScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Margin="0,9,0,0" MaxHeight="60" VerticalAlignment="Top">
+                        <TextBlock x:Name="LblUpdate" Foreground="#53667F" TextWrapping="Wrap" LineHeight="20"
+                                   Text="检查云端新版本，不会自动安装。" />
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource SettingsCard}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <CheckBox x:Name="IssuesOnly" Content="仅看异常和提醒" Visibility="Collapsed"
+                                  VerticalAlignment="Center" Margin="0,0,8,0" Click="IssuesOnly_Click" />
+                        <Button x:Name="BtnCopyReport" Content="复制完整报告" Click="BtnCopyReport_Click"
+                                Style="{StaticResource ToolButton}" IsEnabled="False" ToolTip="复制全部结果，包含客户端 ID，不受筛选影响" />
+                        <Button x:Name="BtnDiagnose" Content="一键诊断" Click="BtnDiagnose_Click"
+                                Style="{StaticResource ToolPrimary}" MinWidth="96" />
+                    </StackPanel>
+                    <Path Style="{StaticResource SettingsIcon}" Data="M2,12 H7 L10,4 L14,20 L17,12 H22" />
+                    <TextBlock Style="{StaticResource SettingsTitle}" Text="运行诊断" />
+                    <TextBlock x:Name="ReportNotice" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
+                </DockPanel>
+                <TextBlock x:Name="Summary" Grid.Row="1" Foreground="#53667F" TextWrapping="Wrap" Margin="0,8,0,12"
+                           Text="连接失败或无法打印时，可检查以下项目。诊断不会发送打印任务。" />
+                <Grid Grid.Row="2">
+                    <Border x:Name="Scope" CornerRadius="7" Background="#F5F8FD">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      Focusable="False" VerticalContentAlignment="Center">
+                            <UniformGrid Columns="3" VerticalAlignment="Center" Margin="0,14">
+                                <StackPanel Margin="10,0">
+                                    <Path Style="{StaticResource ScopeIcon}" Data="M5,17 A4.5,4.5 0 0 1 4,8 A7,7 0 0 1 17.5,7 A5,5 0 0 1 18,17 Z" />
+                                    <TextBlock Style="{StaticResource ScopeTitle}" Text="网络与云服务" />
+                                    <TextBlock Style="{StaticResource ScopeHint}" Text="云端连接、域名解析&#10;端口、代理和网络状态" />
+                                </StackPanel>
+                                <Border BorderThickness="1,0" BorderBrush="#DCE5F1" Padding="10,0">
+                                    <StackPanel>
+                                        <Path Style="{StaticResource ScopeIcon}" Data="M6,8 V2 H18 V8 M6,18 H2 V8 H22 V18 H18 M6,14 H18 V22 H6 Z M17,11 H19" />
+                                        <TextBlock Style="{StaticResource ScopeTitle}" Text="打印与队列" />
+                                        <TextBlock Style="{StaticResource ScopeHint}" Text="默认和备用打印机、打印服务&#10;任务队列和上报积压" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Margin="10,0">
+                                    <Path Style="{StaticResource ScopeIcon}" Data="M12,2 L21,5 V11 Q21,18 12,22 Q3,18 3,11 V5 Z M8,12 L11,15 L16,9" />
+                                    <TextBlock Style="{StaticResource ScopeTitle}" Text="系统与配置" />
+                                    <TextBlock Style="{StaticResource ScopeHint}" Text="磁盘、内存和本地数据库&#10;配置签名、硬件指纹和依赖库" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </ScrollViewer>
+                    </Border>
+                    <ScrollViewer x:Name="ResultsScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="诊断结果">
+                        <ItemsControl x:Name="Results" ItemTemplate="{StaticResource ResultRow}" />
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

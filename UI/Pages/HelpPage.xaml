@@ -1,0 +1,316 @@
+<UserControl x:Class="CloudPrintClient.UI.Pages.HelpPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F5F7FB" Foreground="{StaticResource TextPrimaryBrush}"
+             UseLayoutRounding="True">
+    <UserControl.Resources>
+        <Style x:Key="HelpSection" TargetType="Border" BasedOn="{StaticResource SettingsCard}">
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="HelpSectionTitle" TargetType="TextBlock" BasedOn="{StaticResource SettingsTitle}">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+        <Style x:Key="HelpBody" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#3B4A5F" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="21" />
+            <Setter Property="Margin" Value="0,0,0,7" />
+        </Style>
+        <Style x:Key="HelpBullet" TargetType="TextBlock" BasedOn="{StaticResource HelpBody}">
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="HelpBadge" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="HelpBadgeText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#2455B8" />
+        </Style>
+        <Style x:Key="HelpStepCard" TargetType="Border">
+            <Setter Property="Background" Value="#F5F8FD" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Padding" Value="12,11" />
+            <Setter Property="Margin" Value="4" />
+        </Style>
+        <Style x:Key="HelpStepTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#1C304B" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="HelpTip" TargetType="Border">
+            <Setter Property="Background" Value="#EAF1FC" />
+            <Setter Property="BorderBrush" Value="#D4E2F8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+        <Style x:Key="HelpTipText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="#2455B8" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="20" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="16,14" MaxWidth="1120" HorizontalAlignment="Stretch">
+            <StackPanel>
+
+                <Border Style="{StaticResource SettingsCard}" Background="#F7FAFF" BorderBrush="#D7E4F7"
+                        Padding="18,16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="云打印客户端使用说明" FontSize="20" FontWeight="SemiBold" Foreground="#1C304B" />
+                        <TextBlock Style="{StaticResource SettingHint}" FontSize="13" Margin="0,7,0,0"
+                                   Text="本说明面向终端使用者。客户端常驻系统托盘，自动接收云端打印任务；按以下步骤完成配置即可开始使用。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource HelpSection}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Style="{StaticResource HelpBadge}" Padding="8,2">
+                                <TextBlock Style="{StaticResource HelpBadgeText}" Text="开始" />
+                            </Border>
+                            <TextBlock Style="{StaticResource HelpSectionTitle}" Text="首次使用（三步）" />
+                        </StackPanel>
+                        <UniformGrid Columns="3" Margin="-4,0,-4,0">
+                            <Border Style="{StaticResource HelpStepCard}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource HelpBadge}" Padding="6,1">
+                                            <TextBlock Style="{StaticResource HelpBadgeText}" Text="1" />
+                                        </Border>
+                                        <TextBlock Style="{StaticResource HelpStepTitle}" Text="配置云服务" />
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource HelpBody}" Margin="0,8,0,0"
+                                               Text="打开「云服务配置」，填写服务器地址、端口和 Token；点击「测试连接」成功后保存。" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource HelpStepCard}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource HelpBadge}" Padding="6,1">
+                                            <TextBlock Style="{StaticResource HelpBadgeText}" Text="2" />
+                                        </Border>
+                                        <TextBlock Style="{StaticResource HelpStepTitle}" Text="加入打印机" />
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource HelpBody}" Margin="0,8,0,0"
+                                               Text="打开「打印机管理」扫描本机打印机，选中后点「加入打印机池」（或双击）；第一台自动设为默认。" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource HelpStepCard}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource HelpBadge}" Padding="6,1">
+                                            <TextBlock Style="{StaticResource HelpBadgeText}" Text="3" />
+                                        </Border>
+                                        <TextBlock Style="{StaticResource HelpStepTitle}" Text="验证出纸" />
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource HelpBody}" Margin="0,8,0,0"
+                                               Text="选中目标打印机点击「打印测试页」，测试页能正常打印即可开始接收任务。" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource HelpSection}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource HelpBadge}">
+                                <TextBlock Style="{StaticResource HelpBadgeText}" Text="01" />
+                            </Border>
+                            <TextBlock Style="{StaticResource HelpSectionTitle}" Text="云服务配置" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「部署环境」：公网部署必须使用 https:// 或 wss:// 地址（也可直接填写域名，自动使用 HTTPS/WSS），并严格校验服务端证书；内网部署允许 http://、ws:// 或裸主机（默认 HTTP/WS）明文连接，仅限可信内网使用。HTTPS/WSS 同样严格校验证书，不能跳过证书检查。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 服务器地址只填 IP 或域名（如 print.example.com），端口单独填写，默认 8080；公网部署需 https:// 或 wss:// 前缀，请勿填写路径。更换服务器源需重填凭据。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 鉴权 Token 由管理员或后台提供；可点击「显示」核对。Token 在本机加密保存，不随配置导出。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 通信模式：WebSocket 实时接收任务（默认）；受限网络可选 HTTP 轮询，间隔默认 5 秒（1–3600 秒）。WebSocket 连续失败会临时降级轮询，恢复后自动切回。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 需要代理时开启「启用代理」，填写代理服务器、端口和可选账号密码，并可按需点击「测试代理」。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「测试连接」会明确提示协议不匹配、证书异常、端口不可达、Token 无效、连接超时等原因。协议、证书或配置错误会停止自动重连并显示具体原因，请修正并保存配置后重试。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「下载鉴权头（可选）」仅在后台要求下载打印文件时额外校验时填写。额外下载源：公网仅允许 HTTPS，内网支持 HTTP/HTTPS；额外下载源不会携带 Token 或下载鉴权头，且客户端不跟随下载重定向。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 保存：停止输入约 2 秒会自动保存，也可点击「保存配置」或按 Ctrl+S；连接参数修改并保存后自动重连。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 导入/导出配置：导出的 .cpcfg 不含 Token、代理密码和下载鉴权头；导入后需重新填写凭据。" />
+                        <TextBlock Style="{StaticResource HelpBullet}" Margin="0"
+                                   Text="• 全局热键默认 Ctrl+Alt+P，修改后需重启客户端生效；日志级别修改后立即生效。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource HelpSection}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource HelpBadge}">
+                                <TextBlock Style="{StaticResource HelpBadgeText}" Text="02" />
+                            </Border>
+                            <TextBlock Style="{StaticResource HelpSectionTitle}" Text="打印机管理" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 进入页面自动扫描本机打印机，也可点击「扫描打印机」刷新。请先将打印机安装到 Windows 并保持开机联网。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 在「本机打印机」选择目标后点击「加入打印机池」或双击加入；首台为默认打印机，其余为备用。选中后可「设为默认」「设为系统默认」或「移出池」。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 双击打印机或点击「编辑路由属性」，可设置纸张尺寸、彩色/黑白、双面、任务类型和优先级；留空表示不限。建议为票据机、标签机填写纸张尺寸，避免文档任务被分配到专用打印机。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 路由策略：开启「按任务自动匹配打印机」时会按纸张、色彩、双面和任务类型选择最匹配的打印机，关闭后不按任务属性匹配，默认使用默认打印机；开启「不可用时切换备用机」后，主打印机故障、离线、缺纸、卡纸或不可达时切到空闲备用机；「忙时也切换」开启时连续任务会在多台打印机间轮流出纸，需要固定同一台出纸时可关闭。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 自动自愈：可开关「清理无效作业」「打印服务停止后重启」「网络异常诊断」；卡住判定默认 10 分钟，清理默认关闭，手动和自动均只清理本次运行提交的出错作业和队首卡住作业，不清理暂停、缺纸、卡纸、离线等作业。重启系统打印服务需要管理员权限，30 分钟内最多尝试 3 次。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 每 10 秒自动检测状态；「未知」表示暂时无法读取队列，会自动重试且不会移出打印机池；已卸载的打印机请手动「移出池」。" />
+                        <TextBlock Style="{StaticResource HelpBullet}" Margin="0"
+                                   Text="• 「打印测试页」验证出纸链路；「检查并清理」手动检查选中打印机或整个打印机池的队列；「重置布局」恢复本页列宽、列顺序和上下列表比例。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource HelpSection}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource HelpBadge}">
+                                <TextBlock Style="{StaticResource HelpBadgeText}" Text="03" />
+                            </Border>
+                            <TextBlock Style="{StaticResource HelpSectionTitle}" Text="打印参数" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 纸张与输出：设置纸张大小、方向、份数（1–99）、色彩模式（黑白/彩色）和双面打印。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 页面排版：页码范围如 1-3,5,8-10（留空打印全部）；每张页数支持 1/2/4/9；缩放模式支持适应纸张、实际大小和自定义比例（10–200%）。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「允许云端任务覆盖本地打印参数」默认关闭：关闭时始终使用本地参数；开启后，云端任务携带的非空打印参数可覆盖本地设置。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「跟踪打印结果并上报云端」默认关闭：关闭时打印提交成功后只上报「已提交」，不代表确认出纸；开启后客户端会继续查询队列并回传「已确认 / 未确认 / 失败」，完成确认超时默认 5 分钟（1–120 分钟）。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「失败自动重试」默认 2 次（0–5，0 为关闭），仅对临时故障生效；「初始重试间隔」默认 5 秒（1–300 秒），第 N 次重试前等待基数×N 秒。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「打印卡死超时」默认 30 分钟（5–240 分钟）；超时后停止出队并提示，需排查打印机和打印服务后在任务队列页点击「强制恢复（卡死）」。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「断电中断任务」默认「跳过并上报云端」以避免重复出纸；选择「重新排队打印」可能重复出纸，请确认业务允许。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 自定义纸张：点击「编辑尺寸」可添加或移除纸张，纸张标识须与云端一致，宽高单位为毫米；保存参数后可在「纸张大小」中选择。" />
+                        <TextBlock Style="{StaticResource HelpBullet}" Margin="0"
+                                   Text="• 「读取打印机默认值」只回填可识别的参数，仍需点击「保存参数」生效；「撤销更改」恢复上次保存内容；可点击「保存参数」或按 Ctrl+S，切换页面前请先保存。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource HelpSection}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource HelpBadge}">
+                                <TextBlock Style="{StaticResource HelpBadgeText}" Text="04" />
+                            </Border>
+                            <TextBlock Style="{StaticResource HelpSectionTitle}" Text="任务队列" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 顶部显示队列状态和当前任务；「暂停队列」后新任务仍会入队但暂不打印，当前任务继续；「恢复队列」后继续消费。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「排队中」按优先级（高 → 普通 → 低）和入队顺序执行，同一时间只打印一个任务；仅尚未开始的待执行任务可以取消，「取消选中任务」取消一条，「清空待执行」取消全部待执行任务；双击行查看详情。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 「最近完成」最多保留 50 条本地记录；「已提交」表示已送入 Windows 打印队列，是否确认出纸取决于「打印参数」页的完成确认设置。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 任务执行超过 10 分钟会提示超时告警但仍继续等待；超过「打印卡死超时」会阻塞队列，请检查打印机、纸张和打印服务并清理残留作业，再点击「强制恢复（卡死）」（可能并发打印）。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 顶部「打印文件保留 N 天」：0 表示打印完成即删除，1–365 表示保留天数；修改后点击「保存」或按回车生效。" />
+                        <TextBlock Style="{StaticResource HelpBullet}" Margin="0"
+                                   Text="• 待执行队列最多 50 条；超出时新任务会被拒绝并提示云端重发，请等待队列消化或让后台降低下发频率。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource HelpSection}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource HelpBadge}">
+                                <TextBlock Style="{StaticResource HelpBadgeText}" Text="05" />
+                            </Border>
+                            <TextBlock Style="{StaticResource HelpSectionTitle}" Text="托盘、状态栏与热键" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 点击窗口关闭按钮只会最小化到系统托盘，程序继续接收打印任务（首次提示一次）；真正退出请使用托盘菜单「退出程序」。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 双击托盘图标或按全局热键（默认 Ctrl+Alt+P）可打开主窗口；热键可在「云服务配置」页修改，重启客户端后生效。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 托盘右键菜单：打开主界面、重启客户端、打印测试页、任务队列、查看日志、打开使用教程、开机自动启动、退出程序。重启和退出会二次确认。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 底部状态栏：左侧显示连接模式与绑定打印机；中间显示当前任务状态；右侧显示「上报正常 / 积压 N」，点击可查看积压详情并清理。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 上报积压时客户端会自动重试并本地保留事件（最多约 24 小时），非必要不要清空，以免丢失尚未上报的打印结果。" />
+                        <TextBlock Style="{StaticResource HelpBullet}" Margin="0"
+                                   Text="• 出现「Token 鉴权失败」提示时会自动跳到「云服务配置」页；重新填写 Token 并保存即可，客户端会每 5 分钟自动重试一次。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource HelpSection}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource HelpBadge}">
+                                <TextBlock Style="{StaticResource HelpBadgeText}" Text="06" />
+                            </Border>
+                            <TextBlock Style="{StaticResource HelpSectionTitle}" Text="日志、诊断与更新" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 日志查看：可按文件、级别、关键词筛选；勾选「实时刷新」每 2 秒更新，列表在底部时自动跟随；支持导出日志、清空当前日志、打开日志/临时文件目录，双击日志查看详情。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 关于与更新：可复制客户端 ID；点击「检查更新」查看版本，客户端启动时也会自动检查。当前版本仅检查并提示更新（可选更新托盘提示，强制更新弹窗提醒），不会自动下载安装，请按管理员指引升级。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 一键诊断：检查网络与云服务、打印机与队列、磁盘、内存、本地数据库、配置签名、硬件指纹和依赖库等；可勾选「仅看异常和提醒」，点击「复制完整报告」提供给管理员。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 配置完整性告警：启动提示配置签名失败时，可选择「确认重置」（清空 Token、代理凭据、下载鉴权头、打印机绑定，保留客户端 ID）、「退出程序」或「仅重算签名」（仅在您手工编辑过配置文件时选择）。" />
+                        <TextBlock Style="{StaticResource HelpBullet}" Margin="0"
+                                   Text="• 本地数据目录：%LocalAppData%\CloudPrintClient，包含 config 配置、logs 日志、data 本地数据库、temp 临时文件和 dumps 崩溃转储。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource HelpSection}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource HelpBadge}">
+                                <TextBlock Style="{StaticResource HelpBadgeText}" Text="07" />
+                            </Border>
+                            <TextBlock Style="{StaticResource HelpSectionTitle}" Text="常见问题" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 状态栏一直显示「未连接」：检查服务器地址、端口、网络和代理设置，在「云服务配置」点击「测试连接」；仍失败请运行「一键诊断」并查看日志。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 扫描不到打印机：确认打印机已开机并添加到 Windows、与本机同网段、防火墙未拦截，且 Windows 的 Print Spooler 服务已启动；再点击「扫描打印机」。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 打印机显示「未知」或离线：状态每 10 秒自动重试；「未知」不会自动移出打印机池，离线请检查电源、网络、纸张和机盖后重新检测。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 任务一直显示「已提交」：说明已送入 Windows 打印队列但未确认出纸；如需确认结果，请在「打印参数」开启「跟踪打印结果并上报云端」并适当调大完成确认超时。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 打印队列阻塞：检查打印机是否缺纸、卡纸、离线或故障，清理残留作业后在「任务队列」点击「强制恢复（卡死）」。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 状态栏显示「上报：积压」：通常是网络或 Token 异常；恢复后客户端会自动补报。非必要不要点击清理，避免未上报的打印结果丢失。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 提示 Token 失效：在「云服务配置」重新填写 Token 并保存；客户端会每 5 分钟自动重试，无需频繁重启。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 提示磁盘空间不足：请确保系统盘可用空间不少于 200MB；清理磁盘后重试任务，或由云端重新下发。" />
+                        <TextBlock Style="{StaticResource HelpBullet}"
+                                   Text="• 打印失败：在「任务队列」最近完成查看失败说明，或到「日志查看」搜索任务 ID；常见原因有打印机离线/繁忙、缺纸卡纸、PDF 加密或损坏、文件超过 200MB、纸张或彩色/双面能力不支持。" />
+                        <TextBlock Style="{StaticResource HelpBullet}" Margin="0"
+                                   Text="• 启动弹出配置完整性告警：确认是否手工编辑过配置文件；否则请选择确认重置或联系管理员，不要直接复制其他电脑的配置到本机。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource HelpTip}">
+                    <TextBlock Style="{StaticResource HelpTipText}"
+                               Text="需要进一步协助？请提供「关于与更新」页的客户端 ID、问题发生时间，以及「一键诊断」后点击「复制完整报告」得到的诊断报告。" />
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

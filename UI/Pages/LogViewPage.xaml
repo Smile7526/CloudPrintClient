@@ -1,0 +1,196 @@
+<UserControl x:Class="CloudPrintClient.UI.Pages.LogViewPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="LogViewPage_Loaded" Unloaded="LogViewPage_Unloaded"
+             PreviewKeyDown="Page_KeyDown" UseLayoutRounding="True" Background="White">
+    <UserControl.Resources>
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style x:Key="QuickFilter" TargetType="Button" BasedOn="{StaticResource ToolButton}">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="MinHeight" Value="25" />
+            <Setter Property="Padding" Value="9,3" />
+            <Setter Property="FontSize" Value="12" />
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="WARN" />
+                        <Condition Binding="{Binding SelectedValue, ElementName=CmbLevel}" Value="WARN" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="BorderBrush" Value="#B46A13" />
+                    <Setter Property="BorderThickness" Value="1" />
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="ERROR" />
+                        <Condition Binding="{Binding SelectedValue, ElementName=CmbLevel}" Value="ERROR" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="BorderBrush" Value="#C14439" />
+                    <Setter Property="BorderThickness" Value="1" />
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="16,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border Style="{StaticResource PageTools}" Padding="12,10">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource SettingsIcon}" Data="M4,2 H15 L20,7 V22 H4 Z M14,2 V8 H20 M8,12 H16 M8,16 H16" />
+                        <TextBlock Style="{StaticResource SettingsTitle}" Text="运行日志" Margin="8,0,6,0" />
+                        <Button x:Name="BtnWarnings" Content="警告 0" Tag="WARN" Style="{StaticResource QuickFilter}"
+                                Background="#FFF0D6" Foreground="#914B00" Click="QuickFilter_Click"
+                                ToolTip="已加载的警告总数。点击筛选，再次点击恢复全部级别" />
+                        <Button x:Name="BtnErrors" Content="错误 0" Tag="ERROR" Style="{StaticResource QuickFilter}"
+                                Background="#FEE8E7" Foreground="#B42318" Click="QuickFilter_Click"
+                                ToolTip="已加载的错误总数。点击筛选，再次点击恢复全部级别" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <CheckBox x:Name="ChkLive" Content="实时刷新" VerticalAlignment="Center" Margin="0,0,6,0"
+                                  ToolTip="每 2 秒刷新一次。滚到列表底部时跟随新日志，上翻时暂停跟随" Click="ChkLive_Click" />
+                        <Button x:Name="BtnRefresh" Content="刷新" Style="{StaticResource ToolPrimary}"
+                                ToolTip="重新读取日志文件（F5）" Click="BtnRefresh_Click" />
+                        <Button x:Name="BtnExport" Content="导出日志" Style="{StaticResource ToolButton}" Click="BtnExport_Click"
+                                ToolTip="导出已加载的全部记录，不受筛选或折叠影响" IsEnabled="False" />
+                        <Button x:Name="BtnMore" Style="{StaticResource ToolButton}" Click="BtnMore_Click" ToolTip="恢复表格布局、打开目录或管理当前日志" AutomationProperties.Name="更多日志操作">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="更多" />
+                                <Path Data="M0,0 L4,4 L8,0" Stroke="#465B74" StrokeThickness="1.4" Margin="7,2,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button.ContextMenu>
+                                <ContextMenu Placement="Bottom">
+                                    <MenuItem x:Name="MenuResetColumns" Header="恢复默认列宽和顺序" />
+                                    <Separator />
+                                    <MenuItem Header="打开日志目录" Click="BtnOpenLogDir_Click" />
+                                    <MenuItem Header="打开临时文件目录" Click="BtnOpenTempDir_Click" />
+                                    <Separator />
+                                    <MenuItem x:Name="MenuClear" Header="清空当前日志文件…" Foreground="#B42318" Click="BtnClear_Click" IsEnabled="False" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="166" />
+                        <ColumnDefinition Width="124" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="日志文件" VerticalAlignment="Center" Foreground="#465B74" Margin="0,0,9,0" />
+                    <ComboBox Grid.Column="1" x:Name="CmbFile" MinHeight="30" AutomationProperties.Name="日志文件"
+                              SelectionChanged="CmbFile_SelectionChanged" ToolTip="{Binding SelectedItem, RelativeSource={RelativeSource Self}}" />
+                    <ComboBox Grid.Column="2" x:Name="CmbLevel" Margin="10,0,0,0" SelectedIndex="0" SelectedValuePath="Tag"
+                              AutomationProperties.Name="日志级别" SelectionChanged="CmbLevel_SelectionChanged">
+                        <ComboBoxItem Tag="" Content="全部级别" />
+                        <ComboBoxItem Tag="DEBUG" Content="调试 DEBUG" />
+                        <ComboBoxItem Tag="INFO" Content="信息 INFO" />
+                        <ComboBoxItem Tag="WARN" Content="警告 WARN" />
+                        <ComboBoxItem Tag="ERROR" Content="错误 ERROR" />
+                    </ComboBox>
+                    <Grid Grid.Column="3" Margin="10,0,0,0">
+                        <TextBox x:Name="TxtKeyword" Padding="29,1,7,1" VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="搜索日志" TextChanged="TxtKeyword_TextChanged"
+                                 ToolTip="搜索时间、级别、模块、任务 ID 或正文（Ctrl+F 定位，Esc 清除关键词）" />
+                        <Path Data="M11,6 A5,5 0 1 1 1,6 A5,5 0 1 1 11,6 M10,10 L14,14" Stroke="#657790"
+                              StrokeThickness="1.4" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="9,0,0,0" IsHitTestVisible="False" />
+                        <TextBlock Text="搜索内容、模块、任务 ID 或时间" Margin="31,0,6,0" Foreground="#677990" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=TxtKeyword}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <Button Grid.Column="4" x:Name="BtnReset" Content="重置筛选" Style="{StaticResource ToolButton}"
+                            ToolTip="恢复全部级别并清除搜索词，不修改日志文件" Click="BtnReset_Click" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <DataGrid x:Name="ListLogs" AutoGenerateColumns="False" IsReadOnly="True" FontSize="13"
+                      SelectionMode="Single" SelectionUnit="FullRow" EnableRowVirtualization="True"
+                      VirtualizingPanel.VirtualizationMode="Recycling" MinRowHeight="34"
+                      PreviewMouseLeftButtonUp="ListLogs_PreviewMouseLeftButtonUp" MouseDoubleClick="ListLogs_MouseDoubleClick"
+                      PreviewKeyDown="ListLogs_KeyDown" SelectionChanged="ListLogs_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="时间" Width="112" MinWidth="90" ClipboardContentBinding="{Binding Time}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Style="{StaticResource CellText}" Text="{Binding ShortTime}" Foreground="#51647B"
+                                           FontFamily="Consolas" FontSize="13" ToolTip="{Binding Time}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="级别" Width="82" MinWidth="76" ClipboardContentBinding="{Binding Level}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border x:Name="TagBox" HorizontalAlignment="Left" Background="#EDF1F6" Padding="7,2" CornerRadius="5">
+                                    <TextBlock x:Name="LevelLabel" Text="{Binding Level}" Foreground="#53667F" FontWeight="SemiBold" FontSize="11" />
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Level}" Value="INFO">
+                                        <Setter TargetName="TagBox" Property="Background" Value="#EAF1FC" />
+                                        <Setter TargetName="LevelLabel" Property="Foreground" Value="#2455B8" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Level}" Value="WARN">
+                                        <Setter TargetName="TagBox" Property="Background" Value="#FFF0D6" />
+                                        <Setter TargetName="LevelLabel" Property="Foreground" Value="#914B00" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Level}" Value="ERROR">
+                                        <Setter TargetName="TagBox" Property="Background" Value="#FEE8E7" />
+                                        <Setter TargetName="LevelLabel" Property="Foreground" Value="#B42318" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="模块" Width="102" MinWidth="66" Binding="{Binding Module}" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn x:Name="TaskColumn" Header="任务 ID" Width="116" MinWidth="78"
+                                        Binding="{Binding TaskId}" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTemplateColumn Header="日志内容" Width="*" MinWidth="206" ClipboardContentBinding="{Binding Message}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,6">
+                                    <TextBlock Text="{Binding FoldHint}" VerticalAlignment="Top" LineHeight="19" LineStackingStrategy="BlockLineHeight" Visibility="{Binding IsGroup, Converter={StaticResource WhenTrue}}"
+                                               Foreground="#2455B8" FontWeight="SemiBold" Margin="0,0,8,0" Cursor="Hand" />
+                                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                               LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="57"
+                                               VerticalAlignment="Top" ToolTip="双击查看详情，单击展开重复日志" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock x:Name="EmptyLogs" Style="{StaticResource EmptyHint}" Text="暂无日志" />
+        </Grid>
+        <DockPanel Grid.Row="2" Margin="2,9,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="BtnLatest" Content="跳到最新" Style="{StaticResource ToolButton}" Click="BtnLatest_Click"
+                        IsEnabled="False" ToolTip="跳到当前筛选结果的最后一条" />
+                <Button x:Name="BtnDetail" Content="查看详情" Style="{StaticResource ToolButton}" Click="BtnDetail_Click"
+                        IsEnabled="False" ToolTip="查看选中记录并复制完整内容" />
+            </StackPanel>
+            <TextBlock x:Name="LblCount" FontSize="12" VerticalAlignment="Center" Foreground="#465B74" Text="已加载 0 条" />
+            <TextBlock x:Name="LblStatus" Margin="14,0,0,0" FontSize="12" Foreground="#53667F" VerticalAlignment="Center"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+    </Grid>
+</UserControl>
