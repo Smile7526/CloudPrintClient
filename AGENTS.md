@@ -13,29 +13,6 @@ CloudPrintClient 客户端版本管理 & 变更日志
 
 **客户端主动连接云端。** 服务端通过同一条 WebSocket 连接推送任务，或在客户端轮询时返回任务。客户端从文件服务下载 PDF，交给 Windows 打印队列，再向云端上报事件。客户端没有供服务端反向调用的 HTTP 打印接口。
 
-![ccb16584-23ca-4a60-8ba2-6f7eaf6215a2](file:///C:/Users/15610/Pictures/Typedown/ccb16584-23ca-4a60-8ba2-6f7eaf6215a2.png)
-图 1：云打印客户端主界面，展示服务连接状态、任务列表与基础操作面板，可查看打印任务实时状态、任务提交记录。
-
-![46885b29-a94a-4f68-b83b-3fc1ee3cca59](file:///C:/Users/15610/Pictures/Typedown/46885b29-a94a-4f68-b83b-3fc1ee3cca59.png)
-图 2：云服务配置页面，支持设置服务器地址、代理参数、部署模式（公网 / 内网），管理证书校验、下载源白名单等安全相关配置项。
-
-![3cd3606b-0804-4209-b431-2e2ab96214e7](file:///C:/Users/15610/Pictures/Typedown/3cd3606b-0804-4209-b431-2e2ab96214e7.png)
-图 3：连接测试与状态诊断界面，可执行连通性检测，区分协议不匹配、证书异常、端口不可达、Token 无效等各类故障提示。
-
-![65e0171b-a563-4eb3-9f57-ea75946e41b6](file:///C:/Users/15610/Pictures/Typedown/65e0171b-a563-4eb3-9f57-ea75946e41b6.png)
-图 4：任务台账与作业管理视图，由API推送，展示本地 SQLite 存储的打印任务台账，支持异常作业查看、手动清理匹配的异常打印作业。
-
-![735b0653-21b0-4dc7-b41a-72f68ae029e9](file:///C:/Users/15610/Pictures/Typedown/735b0653-21b0-4dc7-b41a-72f68ae029e9.png)
-图 5：客户端偏好设置界面，包含自动清理策略、版本提醒、UI 显示参数，可开关自动清理异常作业等功能。
-
-![45675e80-5fdf-47d1-8c68-286333aad586](file:///C:/Users/15610/Pictures/Typedown/45675e80-5fdf-47d1-8c68-286333aad586.png)
-图 6：使用说明，MSI 安装向导界面，支持自定义选择安装目录，提供中文许可协议、安装完成提示，静默部署支持通过 INSTALLFOLDER 指定路径。
-
-![9ef29076-1a95-4664-8d27-3fe657e61c52](file:///C:/Users/15610/Pictures/Typedown/9ef29076-1a95-4664-8d27-3fe657e61c52.png)
-图 7：版本与关于页面，展示客户端产品版本、文件版本，查看运行环境信息、安全配置摘要，用于问题排查与版本核对。
-
----
-
 版本管理规则
 ------
 
@@ -97,38 +74,3 @@ CloudPrintClient 客户端版本管理 & 变更日志
 2. Docs/API.md：无新增或变更服务端接口、字段、鉴权或状态语义；补充 MSI 向导选择安装目录与静默安装 INSTALLFOLDER 用法，并同步版本号。
 
 3. 验证：Debug 双目标构建 0 警告 0 错误，net48、net8 Release 安全回归分别 110、111 项通过；build-msi.ps1 生成 `dist\CloudPrintClient-5.0.15-win-x64.msi`（56.95 MB，SHA256 09bdac3a4ba08ad18321a5805a7224b75c8b572d9a62da02aa0ca699c45fa137）。MSI 界面表确认中文 WixUI_InstallDir 向导包含目标文件夹、更改按钮和 WIXUI_INSTALLDIR=INSTALLFOLDER。实测 5.0.14 静默升级 5.0.15、通过 INSTALLFOLDER 安装到含中文和空格的自定义目录、默认目录安装均成功，快捷方式与卸载入口跟随所选目录；卸载后程序文件、快捷方式与 ARP 项清理干净，安装目录与开始菜单均无残留，`%LocalAppData%\CloudPrintClient` 用户配置哈希保持不变。验证后已卸载并恢复未安装状态。
-   
-   
-
-   ---
-
-### 开源协议
-
-> Copyright © CloudPrintClient Contributors
-> Licensed under the Apache License, Version 2.0 (the "License");
-> you may not use this file except in compliance with the License.
-> You may obtain a copy of the License at
-> http://www.apache.org/licenses/LICENSE‑2.0
-> Unless required by applicable law or agreed to in writing, software
-> distributed under the License is distributed on an "AS IS" BASIS,
-> WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-> See the License for the specific language governing permissions and
-> limitations under the License.
-
-    ✅ **本项目遵循 Apache‑2.0 开源协议，支持学习研究以及商业场景使用。**
-
-- 允许行为：复制、分发、修改源代码、集成至商业产品、闭包二次开发。
-
-- 协议约束：衍生作品需要保留原始版权声明与 Apache‑2.0 协议文本；对文件做出修改时，需要标注变更记录。
-
-- 免责说明：本协议不提供专利授权赠与；软件按“现状”提供，不提供任何明示或暗示担保，使用本项目带来全部风险由使用者自行承担。
-  
-  >  附加说明：
-  > 本附加说明仅作补充参考，**一旦附加内容与 Apache‑2.0 官方协议文本存在冲突，以 Apache‑2.0 协议为准**。
-  > 本项目相关事宜的补充解释权归 GitHub 账号 `Smile7526` 的持有者所有。
-
-#### 
-
-#### 本项目完全开源免费，开发维护需要投入大量时间精力，欢迎打赏，助力项目持续迭代。
-
-![30faabdd-83ed-4efb-a503-eaa53acb5662](file:///C:/Users/15610/Pictures/Typedown/30faabdd-83ed-4efb-a503-eaa53acb5662.png)
